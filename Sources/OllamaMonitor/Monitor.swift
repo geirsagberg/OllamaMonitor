@@ -12,6 +12,7 @@ enum Status: Equatable {
 @MainActor @Observable
 final class Monitor {
     private(set) var status = Status.notRunning
+    private(set) var memoryPressure = MemoryPressure.normal
     private let client = OllamaClient()
 
     init() {
@@ -32,5 +33,7 @@ final class Monitor {
         let latest = (try? await client.loadedModels()).map(Status.running) ?? .notRunning
         // Assigning an unchanged value would still redraw the menu bar.
         if latest != status { status = latest }
+        let pressure = MemoryPressure.current()
+        if pressure != memoryPressure { memoryPressure = pressure }
     }
 }

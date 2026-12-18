@@ -4,6 +4,9 @@ struct MenuBarContent: View {
     let monitor: Monitor
 
     var body: some View {
+        info(memoryPressureText)
+        Divider()
+
         switch monitor.status {
         case .notRunning:
             info("Ollama is not running")
@@ -29,6 +32,14 @@ struct MenuBarContent: View {
         Divider()
 
         Button("Quit OllamaMonitor") { NSApp.terminate(nil) }
+    }
+
+    private var memoryPressureText: String {
+        switch monitor.memoryPressure {
+        case .normal: "🟢 Memory pressure: normal"
+        case .warning: "🟡 Memory pressure: high"
+        case .critical: "🔴 Memory pressure: critical"
+        }
     }
 
     /// Menus dim plain text until it is hard to read. A button without an action keeps full contrast.
