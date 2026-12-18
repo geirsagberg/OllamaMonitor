@@ -19,7 +19,7 @@ final class Monitor {
         Task {
             while true {
                 await refresh()
-                try? await Task.sleep(for: .seconds(2))
+                try? await Task.sleep(for: .seconds(2), tolerance: .seconds(1))
             }
         }
     }
