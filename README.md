@@ -2,6 +2,8 @@
 
 A tiny macOS menu bar icon that shows whether Ollama has a model loaded.
 
+![The menu, showing memory pressure and a loaded model](docs/menu.webp)
+
 - **Outlined chip:** no model is loaded, or Ollama is not running.
 - **Solid chip:** a model is loaded.
 
