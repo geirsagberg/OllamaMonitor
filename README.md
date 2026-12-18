@@ -57,9 +57,3 @@ EOF
 ```
 
 Then run `pi`.
-
-## Test
-
-```sh
-swift test
-```
