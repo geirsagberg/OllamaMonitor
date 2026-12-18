@@ -25,7 +25,7 @@ To start it at login, add it in **System Settings > General > Login Items**.
 
 ## Getting started with Ollama and Pi
 
-The setup I use: Qwen4 35B-A3B on Ollama, with Pi as the coding agent. This script sets it up on macOS with Homebrew and Node.js. It overwrites Pi's `models.json` and `settings.json`.
+The setup I use: Qwen4 35B-A3B on Ollama, with Pi as the coding agent. This script sets it up on macOS with Homebrew and Node.js. It adds Ollama to Pi's existing config and makes Qwen4 the default model.
 
 ```sh
 #!/bin/sh
@@ -36,20 +36,24 @@ until curl -s localhost:11434 >/dev/null; do sleep 1; done
 ollama pull qwen4:35b-a3b-nvfp4
 
 npm install -g @earendil-works/pi-coding-agent
-mkdir -p ~/.pi/agent
-cat > ~/.pi/agent/models.json <<'EOF'
-{
-  "providers": {
-    "ollama": {
-      "baseUrl": "http://localhost:11434/v1",
-      "api": "openai-completions",
-      "apiKey": "ollama",
-      "models": [{ "id": "qwen4:35b-a3b-nvfp4", "reasoning": true, "input": ["text", "image"], "contextWindow": 262144, "maxTokens": 32768 }]
-    }
-  }
+node <<'EOF'
+const fs = require("fs"), dir = require("os").homedir() + "/.pi/agent"
+const update = (file, change) => {
+  const path = `${dir}/${file}`
+  const json = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8")) : {}
+  change(json)
+  fs.writeFileSync(path, JSON.stringify(json, null, 2) + "\n")
 }
+const model = "qwen4:35b-a3b-nvfp4"
+fs.mkdirSync(dir, { recursive: true })
+update("models.json", (config) => {
+  config.providers = { ...config.providers, ollama: {
+    baseUrl: "http://localhost:11434/v1", api: "openai-completions", apiKey: "ollama",
+    models: [{ id: model, reasoning: true, input: ["text", "image"], contextWindow: 262144, maxTokens: 32768 }],
+  } }
+})
+update("settings.json", (settings) => Object.assign(settings, { defaultProvider: "ollama", defaultModel: model }))
 EOF
-echo '{ "defaultProvider": "ollama", "defaultModel": "qwen4:35b-a3b-nvfp4" }' > ~/.pi/agent/settings.json
 ```
 
 Then run `pi`.
