@@ -7,8 +7,12 @@ APP_DIR="$PWD/.build/OllamaMonitor.app"
 swift build -c release
 
 rm -rf "$APP_DIR"
-mkdir -p "$APP_DIR/Contents/MacOS"
+mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 cp .build/release/OllamaMonitor "$APP_DIR/Contents/MacOS/"
+
+rm -rf .build/AppIcon.iconset
+swift scripts/make-icon.swift .build/AppIcon.iconset
+iconutil -c icns .build/AppIcon.iconset -o "$APP_DIR/Contents/Resources/AppIcon.icns"
 
 # LSUIElement keeps the app out of the Dock.
 cat > "$APP_DIR/Contents/Info.plist" <<'PLIST'
@@ -18,6 +22,8 @@ cat > "$APP_DIR/Contents/Info.plist" <<'PLIST'
 <dict>
     <key>CFBundleExecutable</key>
     <string>OllamaMonitor</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
     <string>dev.geirsagberg.OllamaMonitor</string>
     <key>CFBundleName</key>
